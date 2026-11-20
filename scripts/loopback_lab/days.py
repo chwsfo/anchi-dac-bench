@@ -392,14 +392,33 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
     _, H_90s = sp_signal.freqz(h_90s_pm, worN=16384, fs=176400.0)
     f_ref_176 = np.linspace(0.0, 88200.0, len(H_90s), endpoint=False)
     mag_90s_db = 20.0 * np.log10(np.maximum(np.abs(H_90s), 1e-15))
+    # Passband ripple of this model across its 20 Hz - 20 kHz design passband (half of peak-to-peak: ±0.062 dB).
+    # The legend states what the amber curve draws, not a typed number.
+    pb_mask_90s = (f_ref_176 >= 20.0) & (f_ref_176 <= 20000.0)
+    ripple_90s_db = 0.5 * float(np.max(mag_90s_db[pb_mask_90s]) - np.min(mag_90s_db[pb_mask_90s]))
 
-    # (b) Pure Unfiltered NOS Stairstep (Zero-Order Hold sinc(f / 44.1k) droop & -2.7 dBFS 25 kHz mirror!)
+    # (b) Pure Unfiltered NOS Stairstep = ideal zero-order hold: gain(f) = |sin(pi f / fs) / (pi f / fs)| = |sinc(f / fs)|.
+    #     Every stairstep number on Figure 01 comes from this one formula (the conservative, ideal-hold reference):
+    #     the 20 kHz droop (-3.17 dB), and the mirrors of the -1 dBFS 19.1 kHz tone in dBFS = input level + hold gain
+    #     at the mirror frequency (25.0 kHz: -6.2 dBFS, 63.2 kHz: -14.3 dBFS). Never measure a mirror against the
+    #     drooped 19.1 kHz tone and then subtract from the input level: that overstates each mirror by 2.9 dB.
+    def zoh_gain_db(f_hz: float | np.ndarray, fs_hold_hz: float) -> float | np.ndarray:
+        return 20.0 * np.log10(np.maximum(np.abs(np.sinc(np.asarray(f_hz, dtype=np.float64) / fs_hold_hz)), 1e-12))
+
     f_nos = np.linspace(20.0, 96000.0, 4000)
-    mag_nos_zoh_db = 20.0 * np.log10(np.maximum(np.abs(np.sinc(f_nos / 44100.0)), 1e-12))
+    mag_nos_zoh_db = zoh_gain_db(f_nos, fs_44)
+    nos_droop_20k_db = float(zoh_gain_db(20000.0, fs_44))
+    tone_19_1k_dbfs = 20.0 * float(np.log10(amp_m1db))
+    nos_img_25k_dbfs = tone_19_1k_dbfs + float(zoh_gain_db(fs_44 - 19100.0, fs_44))
+    nos_img_63k_dbfs = tone_19_1k_dbfs + float(zoh_gain_db(fs_44 + 19100.0, fs_44))
 
     # (c) 1990s Budget CD / Embedded SoC Codec 19.1 kHz Upsampled Spectrum (~56 dB stopband + ZOH mirror markers)
     zoh_19_1 = np.repeat(tone_19_1k[: int(2.2 * fs_44)], 4)
     f_zoh_fft, mag_zoh_fft_db, _ = averaged_fft_dbfs(zoh_19_1, 176400.0, n_fft=65536, averages=4, window="bh7")
+    # The 4x sample-repeat is the 44.1 kHz hold only as sampled on the 176.4 kHz grid. The ideal hold also holds each
+    # of those points: sinc(f / 44.1k) = (repeat-by-4 response) * sinc(f / 176.4k). Adding the second factor puts the
+    # plotted stairstep tone and mirrors exactly on the formula the labels are computed from.
+    mag_zoh_fft_db = mag_zoh_fft_db + zoh_gain_db(f_zoh_fft, 176400.0)
     cd90s_19_1 = sp_signal.lfilter(h_90s_pm * 4.0, [1.0], np.column_stack([tone_19_1k[: int(2.2 * fs_44)], np.zeros((int(2.2 * fs_44), 3))]).ravel())
     f_cd90s_fft, mag_cd90s_fft_db, _ = averaged_fft_dbfs(cd90s_19_1, 176400.0, n_fft=65536, averages=4, window="bh7")
 
@@ -424,7 +443,7 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
         color=BRAUN["amber"],
         lw=1.25,
         alpha=0.88,
-        label="1990s 8× CD equiripple FIR (1988–1996, ±0.028 dB passband ripple)",
+        label=f"1990s 8× CD equiripple FIR (1988–1996, ±{ripple_90s_db:.3f} dB passband ripple)",
     )
     ax1.plot(
         f_nos[z_mask_nos] / 1000.0,
@@ -433,7 +452,7 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
         lw=1.5,
         ls="-.",
         alpha=0.92,
-        label="Unfiltered 1× NOS stairstep (rolls off to -3.22 dB @ 20 kHz)",
+        label=f"Unfiltered 1× NOS stairstep (rolls off to {nos_droop_20k_db:.2f} dB @ 20 kHz)",
     )
     ax1.plot(
         f_ir_44[z_mask_44] / 1000.0,
@@ -473,7 +492,7 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
     ax1.grid(True)
     ax1.legend(loc="lower left", ncol=2, frameon=True, framealpha=0.96, facecolor="#FFFFFF", edgecolor=BRAUN["grid"], fontsize=7.8)
     ax1.annotate(
-        "Unfiltered 1× NOS drops -0.05 dB by 2.6 kHz\n(-3.22 dB top-octave loss by 20 kHz)",
+        f"Unfiltered 1× NOS drops -0.05 dB by 2.6 kHz\n({nos_droop_20k_db:.2f} dB top-octave loss by 20 kHz)",
         xy=(2.62, -0.048),
         xytext=(4.4, +0.022),
         arrowprops=dict(arrowstyle="->", color=BRAUN["coral"], lw=1.15),
@@ -499,7 +518,7 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
         color=BRAUN["coral"],
         lw=1.0,
         alpha=0.62,
-        label="Unfiltered 1× NOS R-2R (25.0 kHz mirror at -3.3 dBFS)",
+        label=f"Unfiltered 1× NOS R-2R (25.0 kHz mirror at {nos_img_25k_dbfs:.1f} dBFS)",
     )
     ax2.plot(
         f_cd90s_fft / 1000.0,
@@ -531,7 +550,7 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
     ax2.set_xlabel("Frequency (kHz)")
     ax2.set_ylabel("Magnitude (dBFS)")
     ax2.set_title(
-        "Unfiltered 1× NOS passes -3.3 dBFS ultrasonic mirrors; Anchi pushes them 120 dB below 1990s CD",
+        f"Unfiltered 1× NOS passes {nos_img_25k_dbfs:.1f} dBFS ultrasonic mirrors; Anchi pushes them 120 dB below 1990s CD",
         fontsize=9.8,
         loc="left",
         pad=8,
@@ -540,8 +559,8 @@ def run_day1(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
     ax2.legend(loc="upper right", frameon=True, framealpha=0.96, facecolor="#FFFFFF", edgecolor=BRAUN["grid"], fontsize=7.9)
 
     ax2.annotate(
-        "Unfiltered 1× NOS 25.0 & 63.2 kHz mirrors\n(-3.3 / -11.4 dBFS; analog IMD risk)",
-        xy=(25.0, -3.5),
+        f"Unfiltered 1× NOS 25.0 & 63.2 kHz mirrors\n({nos_img_25k_dbfs:.1f} / {nos_img_63k_dbfs:.1f} dBFS; analog IMD risk)",
+        xy=(25.0, nos_img_25k_dbfs),
         xytext=(29.5, -34.0),
         arrowprops=dict(arrowstyle="->", color=BRAUN["coral"], lw=1.15),
         fontsize=8.1,
@@ -1014,7 +1033,13 @@ def run_day3(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
             measured_value=gd_min_rise_20k_ms,
             threshold="Lin <= ±0.005 ms & PRaT rise < 0.80 ms",
             passed=(gd_lin_ripple_ms <= 0.005) and (gd_min_rise_20k_ms < 0.80),
-            diagnostic_note=f"Linear bulk delay {float(np.median(gd_lin[mask_18k])):.2f} ms vs PRaT {gd_min_dc:.2f} ms (22x faster wavefront).",
+            # The ratio is taken from the two delays as printed (2.66 ms / 0.09 ms -> 30x), so the sentence checks
+            # against its own numbers and matches the white paper. Unrounded (2.664 / 0.0852) it is 31x: 30x is the
+            # conservative figure.
+            diagnostic_note=(
+                f"Linear bulk delay {float(np.median(gd_lin[mask_18k])):.2f} ms vs PRaT {gd_min_dc:.2f} ms "
+                f"({round(float(np.median(gd_lin[mask_18k])), 2) / max(round(gd_min_dc, 2), 0.01):.0f}x faster wavefront)."
+            ),
         )
     )
     checks.append(

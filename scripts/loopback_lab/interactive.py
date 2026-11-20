@@ -32,8 +32,8 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
             "and a gentle -0.60 dB @ 20 kHz rolloff that strips baked-in Red Book studio ADC pre-echo."
         ),
         "plot_look_for": [
-            "Top panel (±0.05 dB zoom): contrast Anchi's dead-flat line against the gold 1990s 8x CD equiripple waves (±0.028 dB) and the red Pure NOS curve plunging off the chart by 2.6 kHz (-3.22 dB @ 20 kHz!).",
-            "Bottom panel (0–96 kHz): Pure NOS leaks a massive -3.3 dBFS mirror at 25 kHz; 1990s/embedded filters sit at -62 dBFS; Anchi crushes mirrors below -184 dBFS (120+ dB cleaner!).",
+            "Top panel (±0.05 dB zoom): contrast Anchi's dead-flat line against the gold 1990s 8x CD equiripple waves (±0.062 dB) and the red Pure NOS curve plunging off the chart by 2.6 kHz (-3.17 dB @ 20 kHz!).",
+            "Bottom panel (0–96 kHz): Pure NOS leaks a massive -6.2 dBFS mirror at 25 kHz; 1990s/embedded filters sit at -62 dBFS; Anchi crushes mirrors below -184 dBFS (120+ dB cleaner!).",
         ],
         "questions": [
             "On acoustic cymbals and close-miked vocals/violin, did you hear upper-midrange 'hash' vanish when switching from leaky ZOH to Anchi's 150 dB Gaussian filter?",
