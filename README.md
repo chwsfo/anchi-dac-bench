@@ -1,6 +1,6 @@
 # Anchi DAC verification suite
 
-This repository packages the 26-point automated audio verification suite behind Section 7 ("The receipts") of the Anchi DAC technical paper (*The Anchi DAC's sonic characteristics, architecture, and intentional trade-offs* by Charles Warren, Anchizuzu Audio).
+This repository packages the 26-point automated audio verification suite behind Section 7 ("The receipts") of the Anchi DAC white paper, [*The Anchi DAC's sonic characteristics, architecture, and intentional trade-offs*](https://anchizuzu.com/dac/paper/) by Charles Warren, Anchizuzu, Inc.
 
 It contains the open Python spectral, phase, linearity, inter-sample peak, and dither analyzers (`scripts/`), the C-ABI benchmark header (`Sources/NaitDSPBench/include/NaitDSPBench.h`), the reference measurement report and figures (`reports/loopback/`), and a prebuilt, signed `arm64` macOS dynamic library (`lib/libNaitDSPBench.dylib`) compiled from the same 64-bit DSP engine that runs inside the Anchi DAC menu bar application.
 
@@ -43,13 +43,13 @@ The suite evaluates digital audio reconstruction and quantization across five do
 
 ## One-to-one map to the 26 white paper receipts
 
-Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_report.json) corresponds in exact order (`1` through `26`) to the verification table in Section 7 ("The receipts") of the Anchi DAC white paper:
+Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_report.json) corresponds in exact order (`1` through `26`) to the verification table in Section 7 ("The receipts") of the [Anchi DAC white paper](https://anchizuzu.com/dac/paper/):
 
 | # | `metric_id` in `summary_report.json` | Analyzer in `scripts/loopback_lab/` | Domain & metric | Standard / condition | Reference measurement | Pass criterion |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | `preflight_rt_512f` | `days.py::run_preflight_checks` | **Real-time:** SPSC callback (`512f`) | `44.1k -> 176.4k`, Vintage `-6 dBFS` lock | `0 underruns, peak -12.02 dBFS` | `0 underruns & <= -5.99 dBFS` |
 | 2 | `preflight_rt_64f` | `days.py::run_preflight_checks` | **Real-time:** SPSC callback (`64f`) | `44.1k -> 176.4k`, tight I/O quantum | `0 underruns, peak -12.02 dBFS` | `0 underruns & <= -5.99 dBFS` |
-| 3 | `day1_passthrough_null` | `days.py::run_day1` | **Frequency:** Passthrough null error | `10 Hz to 0.49 fs` Farina log chirp | `-300.0 dBFS (±0.0000 dB)` | `Residual < -180.0 dBFS` |
+| 3 | `day1_passthrough_null` | `days.py::run_day1` | **Frequency:** Passthrough null error | `10 Hz to 0.49 fs` Farina log chirp | `-300.0 dBFS floor (±0.0000 dB)` | `Residual < -180.0 dBFS` |
 | 4 | `day1_passband_flatness` | `days.py::run_day1` | **Frequency:** Passband flatness | AES17 `20 Hz to 19k` (`44.1k`) & `20k` (`48k`) | `±0.00000 dB` | `<= ±0.0050 dB` |
 | 5 | `day1_passband_ripple` | `days.py::run_day1` | **Frequency:** Passband ripple | Gaussian-apodizing linear phase | `±0.000000 dB` | `< ±0.0010 dB` |
 | 6 | `day1_gaussian_rolloff_20k` | `days.py::run_day1` | **Frequency:** Craven contour @ `20 kHz` | `44.1k -> 176.4k` (`22.00 kHz` null) | `-0.601 dB (-144.8 dB @ 22k)` | `-0.60 ± 0.15 dB` |
@@ -61,8 +61,8 @@ Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_r
 | 12 | `day2_32f_to_32f_thdn` | `days.py::run_day2` | **Linearity:** `Float32` transport | `997 Hz @ -1 dBFS` (`44.1k -> 176.4k`) | `-152.05 dB (SFDR 179.6 dB)` | `<= -148.0 dB & SFDR >= 160 dB` |
 | 13 | `day2_low_level_linearity` | `days.py::run_day2` | **Linearity:** `-60 dBFS` low-level gain | AES17 `997 Hz @ -60 dBFS` (`24-bit TPDF`) | `Err +0.0000 dB, spurs -183.5 dBFS` | `<= ±0.02 dB & <= -165 dBFS` |
 | 14 | `day2_multitone_32` | `days.py::run_day2` | **Linearity:** 32-tone multitone | `20 Hz to 20 kHz` (`44.1k -> 192k`, `LNS`) | `TD+N -147.95 dB, grass -194.7 dBFS` | `<= -136.0 dB & <= -155 dBFS` |
-| 15 | `day3_pre_ringing` | `days.py::run_day3` | **Time/phase:** Impulse pre-ringing | `48k -> 192k` linear vs. cepstral PRaT | `±0.000000% sym / -260.0 dBFS` | `<= ±0.01% & <= -145 dBFS` |
-| 16 | `day3_post_ringing_decay` | `days.py::run_day3` | **Time/phase:** Post-ringing decay | Settling time below `-120 dB` | `3.36 ms (PRaT) / -400.0 dB (Lin)` | `< 3.50 ms & <= -120 dB` |
+| 15 | `day3_pre_ringing` | `days.py::run_day3` | **Time/phase:** Impulse pre-ringing | `48k -> 192k` linear vs. cepstral PRaT | `0.000000% sym / -260.0 dBFS floor` | `<= ±0.01% & <= -145 dBFS` |
+| 16 | `day3_post_ringing_decay` | `days.py::run_day3` | **Time/phase:** Post-ringing decay | Settling time below `-120 dB` | `3.36 ms (PRaT) / -400 dB floor (Lin)` | `< 3.50 ms & <= -120 dB` |
 | 17 | `day3_phase_deviation` | `days.py::run_day3` | **Time/phase:** Phase accuracy | `20 Hz to 18 kHz` vs. Hilbert target | `±0.00000° (Lin) / ±0.0004° (PRaT)` | `<= ±0.05° & <= ±0.50°` |
 | 18 | `day3_group_delay` | `days.py::run_day3` | **Time/phase:** Group delay | Passband ripple & `20 kHz` rise | `±0.00000 ms / +0.249 ms` | `<= ±0.005 ms & < 0.80 ms` |
 | 19 | `day3_interchannel_phase` | `days.py::run_day3` | **Time/phase:** Inter-channel phase | `20 Hz to 20 kHz` `L` vs. `R` | `±0.000000°` | `<= ±0.001°` |
@@ -73,6 +73,8 @@ Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_r
 | 24 | `day4_tpdf_whiteness` | `days.py::run_day4` | **Dither:** TPDF spectral whiteness | `20 Hz to fs/2` PSD flatness | `±0.134 dB` | `<= ±0.25 dB` |
 | 25 | `day4_sub_lsb_resolution` | `days.py::run_day4` | **Dither:** Sub-LSB sine recovery | `997 Hz @ -150.0 dBFS` (`11.5 dB < 1 LSB`) | `-150.00 dBFS (H3 -214.8 dBFS)` | `-150.0 ± 0.30 dBFS` |
 | 26 | `day4_noise_modulation` | `days.py::run_day4` | **Dither:** Noise modulation | `40 Hz` sweep (`2 to 20 kHz` noise RMS) | `0.0216 dB shift` | `< 0.05 dB` |
+
+Three readings in this table are the meters' floors, not measurements: `-300.0 dBFS` (test 3), `-260.0 dBFS` (test 15) and `-400 dB` (test 16). In each case the true value is at or below the floor.
 
 Core spectral, THD+N, multitone, and phase-extraction equations live in [`scripts/loopback_lab/dsp_math.py`](scripts/loopback_lab/dsp_math.py).
 
