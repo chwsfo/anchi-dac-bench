@@ -201,7 +201,7 @@
       "measured_value": 0.2486736755483443,
       "threshold": "Lin <= \u00b10.005 ms & PRaT rise < 0.80 ms",
       "passed": true,
-      "diagnostic_note": "Linear bulk delay 2.66 ms vs PRaT 0.09 ms (22x faster wavefront)."
+      "diagnostic_note": "Linear bulk delay 2.66 ms vs PRaT 0.09 ms (30x faster wavefront)."
     },
     {
       "day": 3,
@@ -220,7 +220,7 @@
       "name": "Live VCA Crossfade (Filter / EQ / Pure Toggle)",
       "condition": "440 Hz @ -6 dBFS live transitions (>5 kHz click & \u0394\u00b2x[n])",
       "measured": "Click -136.3 dBFS (>5 kHz), \u0394\u00b2 spike 0.000000",
-      "measured_value": -136.27306565652026,
+      "measured_value": -136.27306568437774,
       "threshold": "Click <= -100.0 dBFS & \u0394\u00b2 spike == 0",
       "passed": true,
       "diagnostic_note": "C^1 raised-cosine 500ms filter VCA & 10ms one-pole smoothers guarantee zero pops."
