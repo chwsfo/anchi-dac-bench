@@ -22,7 +22,9 @@ On first run, `make test` creates a local `.venv` virtual environment (if `numpy
 
 Additional targets:
 
-- `make plots`: regenerates the four figures in `reports/loopback/plots/` and updates `reports/loopback/summary_report.json`.
+- `make test-lab`: alias for `make test` (all 26 AES17 and ITU-R checks).
+- `make test-drift`: runs the 12-check Two-Clock Drift Lab (`2` simulated hours per long run; pass `SOAK_HOURS=0.1` for a ~30-second smoke run), regenerates `FIG. 05` in `reports/loopback/plots/day5_clock_drift.png`, and writes `reports/loopback/clock_drift_report.json`.
+- `make plots`: regenerates `FIG. 01` through `FIG. 04` in `reports/loopback/plots/` and updates `reports/loopback/summary_report.json`.
 - `make audition`: synthesizes level-capped (`<= -6.11 dBFS`) `.wav` listening clips in `reports/loopback/audition_clips/` (gitignored).
 - `make interactive DAY=3`: opens the interactive 4-step briefing, plot inspection, and blind ABX listening exercise on the local Mac CoreAudio output (`DAY=1..4`, defaulting to `--audition-target local`).
 - `make clean`: removes generated audition `.wav` clips and temporary caches.
@@ -66,7 +68,7 @@ Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_r
 | 17 | `day3_phase_deviation` | `days.py::run_day3` | **Time/phase:** Phase accuracy | `20 Hz to 18 kHz` vs. Hilbert target | `±0.00000° (Lin) / ±0.0004° (PRaT)` | `<= ±0.05° & <= ±0.50°` |
 | 18 | `day3_group_delay` | `days.py::run_day3` | **Time/phase:** Group delay | Passband ripple & `20 kHz` rise | `±0.00000 ms / +0.249 ms` | `<= ±0.005 ms & < 0.80 ms` |
 | 19 | `day3_interchannel_phase` | `days.py::run_day3` | **Time/phase:** Inter-channel phase | `20 Hz to 20 kHz` `L` vs. `R` | `±0.000000°` | `<= ±0.001°` |
-| 20 | `day3_live_vca_crossfade` | `days.py::run_day3` | **Time/phase:** Live VCA filter switch | `440 Hz @ -6 dBFS` `500 ms` crossfade | `Click -136.3 dBFS, Δ² = 0.000000` | `<= -100 dBFS & Δ² == 0` |
+| 20 | `day3_live_vca_crossfade` | `days.py::run_day3` | **Time/phase:** Live VCA filter switch | `440 Hz @ -6 dBFS` `500 ms` crossfade | `Click -135.9 dBFS, Δ² = 0.000000` | `<= -100 dBFS & Δ² == 0` |
 | 21 | `day4_vintage_safety_pad` | `days.py::run_day4` | **Headroom:** Vintage safety pad | ITU-R `+2.97 dBTP` ISP @ `-3.5/-6 dB` | `Err +0.0000 dB, 0 lim hits` | `±0.005 dB & 0% compression` |
 | 22 | `day4_hard_safety_limiter` | `days.py::run_day4` | **Headroom:** Hard safety limiter | `+3.01 & +5.8 dBTP` (`Pad = 0 dB`) | `0 clips, 0 wraps, 21.5 ms recovery` | `0 clips & < 50 ms recovery` |
 | 23 | `day4_tpdf_histogram` | `days.py::run_day4` | **Dither:** `24-bit TPDF` PMF & floor | AES17 `10.0s` digital silence | `-141.48 dBFS, [0.125,0.750,0.125]` | `-141.5 ± 0.3 dBFS` |
@@ -98,6 +100,30 @@ Running `make test` or `make plots` generates these four figures directly from l
 
 ---
 
+## Two-Clock Drift Lab (`make test-drift`, 12 checks)
+
+In live macOS playback, the virtual loopback input (`BlackHole 2ch`) runs on the Mac's clock while an external USB converter runs on its own crystal. [`scripts/loopback_lab/clock_drift.py`](scripts/loopback_lab/clock_drift.py) drives the production `DSPProcessor` inside `lib/libNaitDSPBench.dylib` from two simulated devices whose rates differ by `±20`, `±100`, and `±300 ppm` (with jittered callbacks: half-normal `0.1 ms` lateness, 1-in-1000 outliers up to `+2 ms`, and `2 µs` device-timestamp noise) across 2 simulated hours per long run, saving full telemetry to [`reports/loopback/clock_drift_report.json`](reports/loopback/clock_drift_report.json):
+
+| # | `metric_id` in `clock_drift_report.json` | Check | Reference measurement (`2 h` soak) | Pass criterion |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `drift_soak_matrix` | Two clocks, 2 h each (`±20 / ±100 / ±300 ppm`, `64f` & `512f`) | `0` guard events, level within `±0.15` frames | `0` underruns/guards, `±2` frames |
+| 2 | `drift_soak_live_sizes` | App buffer sizes (`256f` in; `4x / 8x / 16x / 48k / 96k`) | `0` guard events, level within `±0.17` frames | `0` guards, `±2` frames |
+| 3 | `drift_ratio_wander` | Steady speed-correction wander (device timestamps) | `±0.376 ppm` worst, `0.091 ppm` RMS, locks `< 3.5 s` | `<= ±1 ppm` |
+| 4 | `drift_wake_only_fallback` | Fallback without timestamps (wake times + jumping stamps) | `0` guards, `±1.36 ppm` wander (`±0.85 ppm` jumping) | `0` guards, `<= ±3 ppm` |
+| 5 | `drift_wandering_offset` | Wandering clock (`+50 ppm`, `±5 ppm` / 10 min) | Within `±0.511 ppm` of truth, `0` guards | `<= ±1 ppm`, `0` guards |
+| 6 | `drift_filter_alone_f64` | Re-timing filter alone, 64-bit (`997 Hz` & `19.1 kHz`) | Worst spur `-177.9 dBFS` (`4x/8x/16x`), `-160.0 dBFS` (`1x/2x`) | `<= -150 dBFS` |
+| 7 | `drift_realtime_transparency` | Whole real-time path between two clocks (64-bit pre-dither) | Worst spur/sideband `-167.5 dBFS`, `0` guards | `<= -150 dBFS` |
+| 8 | `drift_24bit_floor` | 24-bit output stays at the TPDF dither floor | Worst THD+N `-150.40 dB` (`+0.29 dB` vs. zero offset) | `<= -140.88 dB`, `<= +1 dB` delta |
+| 9 | `drift_engine_delay` | Click delay through engine (`64f / 512f / 256f live / 1024f`) | `11.4 / 34.3 / 27.8 / 47.4 ms` (`PRaT`: `8.5–44.4 ms`) | `<= 12 / 36 / 30 / 50 ms` |
+| 10 | `drift_guard_fades` | Last-resort guard (stalls & `-3000 ppm` out-of-range) | Every event counted; max step `1.00x` tone slope | `<= 1.5x` slope, tone returns |
+| 11 | `drift_live_switch` | Live filter / EQ / Pure toggle with re-timing active | Click `-136.1 dBFS`, `Δ² = 0.000000`, `0` guards | `<= -100 dBFS`, `Δ² == 0` |
+| 12 | `drift_cushion_floor` | Smallest clean cushion margin sweep (`1.0–2.5 ms`) | Shipped `8.37 / 31.23 / 24.7 ms >= 7.51 / 27.33 / 22.02 ms` | Shipped `>=` smallest clean |
+
+### Figure 05: Two clocks — lock, hold, and transparency of the re-timing stage
+![Figure 05: Two clocks — lock, hold, and transparency of the re-timing stage](reports/loopback/plots/day5_clock_drift.png)
+
+---
+
 ## Benchmarking another DSP library via `NaitDSPBench.h`
 
 The Python harness talks to the engine under test through the C-ABI defined in [`Sources/NaitDSPBench/include/NaitDSPBench.h`](Sources/NaitDSPBench/include/NaitDSPBench.h):
@@ -105,6 +131,7 @@ The Python harness talks to the engine under test through the C-ABI defined in [
 - `bench_passthrough_f64`: stereo `Float64` passthrough reference.
 - `bench_process_core_f64`: offline stereo `Float64` resampling, optional biquad/triode stage, headroom limiter, and `24-bit TPDF` / `LNS` / `Float32` quantizer.
 - `bench_stream_realtime_dsp`: chunked `Float32` callback harness (`512` and `64` frames) with live mid-stream filter and bypass transitions.
+- `bench_two_clock_run` and `bench_retime_f64` *(optional, used by `make test-drift`)*: simulated two-clock drift harness and standalone 64-bit re-timing filter probe.
 
 To evaluate another C, C++, or Rust resampler (for example `libsoxr` or `libsamplerate`) against the same 26 gates, compile a shared library implementing those functions and pass `DYLIB`:
 

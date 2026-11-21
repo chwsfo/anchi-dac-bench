@@ -39,6 +39,7 @@ if str(REPO_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from loopback_lab.bridge import NaitDSPBenchBridge, list_coreaudio_devices  # noqa: E402
+from loopback_lab.clock_drift import run_clock_drift_lab, serialize_clock_drift_report  # noqa: E402
 from loopback_lab.days import (  # noqa: E402
     MetricCheck,
     run_day1,
@@ -122,6 +123,17 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="List detected CoreAudio devices and exit.",
     )
+    parser.add_argument(
+        "--drift",
+        action="store_true",
+        help="Run the 12-check Two-Clock Drift Lab (two devices on separate clocks, jittered callbacks).",
+    )
+    parser.add_argument(
+        "--soak-hours",
+        type=float,
+        default=None,
+        help="Simulated hours of audio for each long two-clock run with --drift (default: 2.0).",
+    )
     return parser.parse_args()
 
 
@@ -153,7 +165,13 @@ def main() -> int:
     plots_dir = reports_dir / "plots"
     clips_dir = reports_dir / "audition_clips"
     summary_json_path = reports_dir / "summary_report.json"
+    drift_json_path = reports_dir / "clock_drift_report.json"
     journal_path = reports_dir / "listening-notes.md"
+
+    if args.drift:
+        bridge = NaitDSPBenchBridge(dylib_path=args.dylib)
+        soak_hours = args.soak_hours if args.soak_hours else 2.0
+        return 0 if run_drift_lab(bridge, plots_dir, drift_json_path, soak_hours) else 1
 
     if args.interactive:
         ensure_taste_journal_initialized(journal_path)
@@ -257,6 +275,24 @@ def main() -> int:
     print("================================================================================")
 
     return 0 if payload["overall_passed"] else 1
+
+
+def run_drift_lab(bridge: NaitDSPBenchBridge, plots_dir: Path, report_path: Path, soak_hours: float) -> bool:
+    print("================================================================================")
+    print("  ANCHI DAC BENCH — TWO-CLOCK DRIFT LAB (12 CHECKS)")
+    print(f"  Engine Bridge : {_display_path(bridge.dylib_path)}")
+    print(f"  Each long run : {soak_hours:g} h of audio, simulated (two devices on separate clocks, jittered callbacks)")
+    print("================================================================================")
+    checks, details = run_clock_drift_lab(bridge, plots_dir, soak_hours=soak_hours)
+    print_checks_table("Two-Clock Drift Lab — Lock, Hold, Transparency, Delay & the Last-Resort Guard", checks)
+    payload = serialize_clock_drift_report(checks, details, report_path)
+    verdict = "ALL TWO-CLOCK CHECKS PASSED" if payload["overall_passed"] else "ONE OR MORE CHECKS FAILED"
+    print("================================================================================")
+    print(f"  DRIFT REPORT      : {_display_path(report_path)}")
+    print(f"  DRIFT PLOT        : {_display_path(plots_dir / 'day5_clock_drift.png')}")
+    print(f"  TWO-CLOCK VERDICT : {payload['passed_checks']}/{payload['total_checks']} - {verdict}")
+    print("================================================================================")
+    return bool(payload["overall_passed"])
 
 
 if __name__ == "__main__":

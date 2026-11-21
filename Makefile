@@ -10,10 +10,11 @@ done)
 PYTHON    ?= $(if $(DEFAULT_PYTHON),$(DEFAULT_PYTHON),python3)
 VENV_DIR  := .venv
 VENV_PY   := $(VENV_DIR)/bin/python
-DYLIB     ?= lib/libNaitDSPBench.dylib
-DAY       ?= 1
+DYLIB      ?= lib/libNaitDSPBench.dylib
+DAY        ?= 1
+SOAK_HOURS ?= 2
 
-.PHONY: all test plots audition interactive venv clean distclean
+.PHONY: all test test-lab test-drift plots audition interactive venv clean distclean
 
 all: test
 
@@ -33,6 +34,18 @@ test:
 	else \
 		$(MAKE) venv; \
 		MPLCONFIGDIR=/tmp/anchi-mpl-cache "$(VENV_PY)" scripts/audio_loopback_test.py --all --no-audition-wavs --dylib "$(DYLIB)"; \
+	fi
+
+test-lab: test
+
+test-drift:
+	@if [ -x "$(VENV_PY)" ]; then \
+		MPLCONFIGDIR=/tmp/anchi-mpl-cache "$(VENV_PY)" scripts/audio_loopback_test.py --drift --soak-hours "$(SOAK_HOURS)" --dylib "$(DYLIB)"; \
+	elif "$(PYTHON)" -c "import numpy, scipy, matplotlib" >/dev/null 2>&1; then \
+		MPLCONFIGDIR=/tmp/anchi-mpl-cache "$(PYTHON)" scripts/audio_loopback_test.py --drift --soak-hours "$(SOAK_HOURS)" --dylib "$(DYLIB)"; \
+	else \
+		$(MAKE) venv; \
+		MPLCONFIGDIR=/tmp/anchi-mpl-cache "$(VENV_PY)" scripts/audio_loopback_test.py --drift --soak-hours "$(SOAK_HOURS)" --dylib "$(DYLIB)"; \
 	fi
 
 plots: test

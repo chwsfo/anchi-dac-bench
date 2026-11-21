@@ -29,14 +29,25 @@
     },
     {
       "day": 1,
-      "metric_id": "day1_passthrough_null",
-      "name": "Passthrough Null Error",
-      "condition": "Passthrough (10 Hz - 0.49 fs, 10s Farina Chirp)",
-      "measured": "-300.0 dBFS (\u00b10.0000 dB)",
-      "measured_value": -300.0,
-      "threshold": "Residual < -180.0 dBFS",
+      "metric_id": "day1_channel_balance",
+      "name": "Channel Balance (L / R)",
+      "condition": "Stepped sines 20 Hz - 20 kHz",
+      "measured": "\u00b10.000000 dB",
+      "measured_value": 0.0,
+      "threshold": "<= \u00b10.0001 dB",
       "passed": true,
-      "diagnostic_note": "Bit-exact Float64 transport with zero hidden gain scaling."
+      "diagnostic_note": "Identical 64-bit polyphase kernels lock phantom center vocal focus."
+    },
+    {
+      "day": 1,
+      "metric_id": "day1_gaussian_rolloff_20k",
+      "name": "Craven Gaussian-Apodizing Rolloff @ 20.0 kHz",
+      "condition": "44.1k -> 176.4k (target -0.60 dB; 22.00 kHz > 140 dB null)",
+      "measured": "-0.601 dB (22.0k: -144.8 dB)",
+      "measured_value": 0.0010730886065527523,
+      "threshold": "-0.60 \u00b1 0.15 dB @ 20 kHz",
+      "passed": true,
+      "diagnostic_note": "Matches Anchi Sonic POV spec: strips baked-in 22.05 kHz Red Book ADC pre-echo."
     },
     {
       "day": 1,
@@ -62,25 +73,14 @@
     },
     {
       "day": 1,
-      "metric_id": "day1_gaussian_rolloff_20k",
-      "name": "Craven Gaussian-Apodizing Rolloff @ 20.0 kHz",
-      "condition": "44.1k -> 176.4k (target -0.60 dB; 22.00 kHz > 140 dB null)",
-      "measured": "-0.601 dB (22.0k: -144.8 dB)",
-      "measured_value": 0.0010730886065527523,
-      "threshold": "-0.60 \u00b1 0.15 dB @ 20 kHz",
+      "metric_id": "day1_passthrough_null",
+      "name": "Passthrough Null Error",
+      "condition": "Passthrough (10 Hz - 0.49 fs, 10s Farina Chirp)",
+      "measured": "-300.0 dBFS (\u00b10.0000 dB)",
+      "measured_value": -300.0,
+      "threshold": "Residual < -180.0 dBFS",
       "passed": true,
-      "diagnostic_note": "Matches Anchi Sonic POV spec: strips baked-in 22.05 kHz Red Book ADC pre-echo."
-    },
-    {
-      "day": 1,
-      "metric_id": "day1_stopband_sync",
-      "name": "Stopband Image Attenuation (Synchronous)",
-      "condition": "19.1 kHz @ -1 dBFS (44.1k -> 176.4k, N=262k, 8x avg)",
-      "measured": "183.2 dB (25.0k image: -184.2 dBFS)",
-      "measured_value": 183.17750170965672,
-      "threshold": ">= 130.0 dB (<= -131 dBFS)",
-      "passed": true,
-      "diagnostic_note": "25.0 kHz & 63.2 kHz Nyquist mirrors suppressed to -184.2 / -214.1 dBFS; CCIF 1 kHz IMD -234.9 dBFS."
+      "diagnostic_note": "Bit-exact Float64 transport with zero hidden gain scaling."
     },
     {
       "day": 1,
@@ -95,14 +95,14 @@
     },
     {
       "day": 1,
-      "metric_id": "day1_channel_balance",
-      "name": "Channel Balance (L / R)",
-      "condition": "Stepped sines 20 Hz - 20 kHz",
-      "measured": "\u00b10.000000 dB",
-      "measured_value": 0.0,
-      "threshold": "<= \u00b10.0001 dB",
+      "metric_id": "day1_stopband_sync",
+      "name": "Stopband Image Attenuation (Synchronous)",
+      "condition": "19.1 kHz @ -1 dBFS (44.1k -> 176.4k, N=262k, 8x avg)",
+      "measured": "183.2 dB (25.0k image: -184.2 dBFS)",
+      "measured_value": 183.17750170965672,
+      "threshold": ">= 130.0 dB (<= -131 dBFS)",
       "passed": true,
-      "diagnostic_note": "Identical 64-bit polyphase kernels lock phantom center vocal focus."
+      "diagnostic_note": "25.0 kHz & 63.2 kHz Nyquist mirrors suppressed to -184.2 / -214.1 dBFS; CCIF 1 kHz IMD -234.9 dBFS."
     },
     {
       "day": 2,
@@ -161,39 +161,6 @@
     },
     {
       "day": 3,
-      "metric_id": "day3_pre_ringing",
-      "name": "Impulse Pre-Ringing (Linear Symmetry vs PRaT Causal)",
-      "condition": "Dirac 0.5 @ 48.0k -> 192.0k (Dither OFF)",
-      "measured": "Lin sym \u00b10.000000% | PRaT pre-t0 -260.0 dBFS",
-      "measured_value": -260.0,
-      "threshold": "Lin sym <= \u00b10.01% & PRaT pre-t0 <= -145 dBFS",
-      "passed": true,
-      "diagnostic_note": "Exact Type-II linear symmetry vs zero-pre-echo Cepstral Minimum-Phase wavefront."
-    },
-    {
-      "day": 3,
-      "metric_id": "day3_post_ringing_decay",
-      "name": "Post-Ringing Decay Below -120 dB",
-      "condition": "48.0k -> 192.0k Impulse Envelope",
-      "measured": "PRaT 3.36 ms (< 3.5 ms) | Lin post-tap -400.0 dB",
-      "measured_value": 3.359375,
-      "threshold": "PRaT < 3.50 ms & Lin <= -120 dB within tap window",
-      "passed": true,
-      "diagnostic_note": "Gaussian alpha=5.35 envelope achieves Gabor-minimal time spread with zero tail bounce."
-    },
-    {
-      "day": 3,
-      "metric_id": "day3_phase_deviation",
-      "name": "Phase Accuracy (20 Hz - 18 kHz)",
-      "condition": "Linear Phase flat vs PRaT Hilbert target",
-      "measured": "Lin \u00b10.00000\u00b0 | PRaT Hilbert \u00b10.0004\u00b0",
-      "measured_value": 8.142219984546603e-12,
-      "threshold": "Lin <= \u00b10.05\u00b0 & PRaT Hilbert <= \u00b10.50\u00b0",
-      "passed": true,
-      "diagnostic_note": "Zero phase distortion in Linear mode; exact real-cepstrum Hilbert trajectory in PRaT."
-    },
-    {
-      "day": 3,
       "metric_id": "day3_group_delay",
       "name": "Group Delay (Ripple & 20 kHz Rise)",
       "condition": "Linear constant delay vs PRaT bounded rise",
@@ -219,22 +186,44 @@
       "metric_id": "day3_live_vca_crossfade",
       "name": "Live VCA Crossfade (Filter / EQ / Pure Toggle)",
       "condition": "440 Hz @ -6 dBFS live transitions (>5 kHz click & \u0394\u00b2x[n])",
-      "measured": "Click -136.3 dBFS (>5 kHz), \u0394\u00b2 spike 0.000000",
-      "measured_value": -136.27306568437774,
+      "measured": "Click -135.9 dBFS (>5 kHz), \u0394\u00b2 spike 0.000000",
+      "measured_value": -135.87765834627746,
       "threshold": "Click <= -100.0 dBFS & \u0394\u00b2 spike == 0",
       "passed": true,
       "diagnostic_note": "C^1 raised-cosine 500ms filter VCA & 10ms one-pole smoothers guarantee zero pops."
     },
     {
-      "day": 4,
-      "metric_id": "day4_vintage_safety_pad",
-      "name": "Vintage Hardware Safety Pad Headroom",
-      "condition": "997 Hz @ -1 dBFS + Vector A (+2.97 dBTP) @ -3.5/-6 dB Pad",
-      "measured": "Gain err +0.0000 dB, THD+N -140.9 dB, 0 lim hits",
-      "measured_value": 0.0,
-      "threshold": "Gain \u00b10.005 dB, THD+N <= -140 dB, 0% limiter action",
+      "day": 3,
+      "metric_id": "day3_phase_deviation",
+      "name": "Phase Accuracy (20 Hz - 18 kHz)",
+      "condition": "Linear Phase flat vs PRaT Hilbert target",
+      "measured": "Lin \u00b10.00000\u00b0 | PRaT Hilbert \u00b10.0004\u00b0",
+      "measured_value": 8.142219984546603e-12,
+      "threshold": "Lin <= \u00b10.05\u00b0 & PRaT Hilbert <= \u00b10.50\u00b0",
       "passed": true,
-      "diagnostic_note": "Pure linear reconstruction of +2.97 & +5.11 dBTP ISPs with 0% compression."
+      "diagnostic_note": "Zero phase distortion in Linear mode; exact real-cepstrum Hilbert trajectory in PRaT."
+    },
+    {
+      "day": 3,
+      "metric_id": "day3_post_ringing_decay",
+      "name": "Post-Ringing Decay Below -120 dB",
+      "condition": "48.0k -> 192.0k Impulse Envelope",
+      "measured": "PRaT 3.36 ms (< 3.5 ms) | Lin post-tap -400.0 dB",
+      "measured_value": 3.359375,
+      "threshold": "PRaT < 3.50 ms & Lin <= -120 dB within tap window",
+      "passed": true,
+      "diagnostic_note": "Gaussian alpha=5.35 envelope achieves Gabor-minimal time spread with zero tail bounce."
+    },
+    {
+      "day": 3,
+      "metric_id": "day3_pre_ringing",
+      "name": "Impulse Pre-Ringing (Linear Symmetry vs PRaT Causal)",
+      "condition": "Dirac 0.5 @ 48.0k -> 192.0k (Dither OFF)",
+      "measured": "Lin sym \u00b10.000000% | PRaT pre-t0 -260.0 dBFS",
+      "measured_value": -260.0,
+      "threshold": "Lin sym <= \u00b10.01% & PRaT pre-t0 <= -145 dBFS",
+      "passed": true,
+      "diagnostic_note": "Exact Type-II linear symmetry vs zero-pre-echo Cepstral Minimum-Phase wavefront."
     },
     {
       "day": 4,
@@ -246,6 +235,28 @@
       "threshold": "0 samples > 0 dBFS, 0 wraps, recovery < 50 ms",
       "passed": true,
       "diagnostic_note": "Zero-overshoot safety clamp prevents digital crackles with fast smooth release."
+    },
+    {
+      "day": 4,
+      "metric_id": "day4_noise_modulation",
+      "name": "High-Band Noise Modulation (40 Hz Sweep)",
+      "condition": "40 Hz conditioning sweep, 2 kHz - 20 kHz noise RMS",
+      "measured": "0.0216 dB shift",
+      "measured_value": 0.021642152521621938,
+      "threshold": "< 0.05 dB",
+      "passed": true,
+      "diagnostic_note": "Wannamaker 2-LSB TPDF theorem: error variance is 100% invariant to bass swings."
+    },
+    {
+      "day": 4,
+      "metric_id": "day4_sub_lsb_resolution",
+      "name": "Sub-LSB Sine Resolution @ -150.0 dBFS",
+      "condition": "997 Hz @ -150 dBFS (11.5 dB below 24th bit, 32x avg 262k-FFT)",
+      "measured": "-150.00 dBFS (H3 -214.8, H5 -206.3 dBFS)",
+      "measured_value": -149.99917049944528,
+      "threshold": "-150.0 \u00b1 0.30 dBFS, zero H3/H5 spurs",
+      "passed": true,
+      "diagnostic_note": "Resolves signals 11.5 dB quieter than 1 LSB cleanly with zero harmonic granulation."
     },
     {
       "day": 4,
@@ -271,25 +282,14 @@
     },
     {
       "day": 4,
-      "metric_id": "day4_sub_lsb_resolution",
-      "name": "Sub-LSB Sine Resolution @ -150.0 dBFS",
-      "condition": "997 Hz @ -150 dBFS (11.5 dB below 24th bit, 32x avg 262k-FFT)",
-      "measured": "-150.00 dBFS (H3 -214.8, H5 -206.3 dBFS)",
-      "measured_value": -149.99917049944528,
-      "threshold": "-150.0 \u00b1 0.30 dBFS, zero H3/H5 spurs",
+      "metric_id": "day4_vintage_safety_pad",
+      "name": "Vintage Hardware Safety Pad Headroom",
+      "condition": "997 Hz @ -1 dBFS + Vector A (+2.97 dBTP) @ -3.5/-6 dB Pad",
+      "measured": "Gain err +0.0000 dB, THD+N -140.9 dB, 0 lim hits",
+      "measured_value": 0.0,
+      "threshold": "Gain \u00b10.005 dB, THD+N <= -140 dB, 0% limiter action",
       "passed": true,
-      "diagnostic_note": "Resolves signals 11.5 dB quieter than 1 LSB cleanly with zero harmonic granulation."
-    },
-    {
-      "day": 4,
-      "metric_id": "day4_noise_modulation",
-      "name": "High-Band Noise Modulation (40 Hz Sweep)",
-      "condition": "40 Hz conditioning sweep, 2 kHz - 20 kHz noise RMS",
-      "measured": "0.0216 dB shift",
-      "measured_value": 0.021642152521621938,
-      "threshold": "< 0.05 dB",
-      "passed": true,
-      "diagnostic_note": "Wannamaker 2-LSB TPDF theorem: error variance is 100% invariant to bass swings."
+      "diagnostic_note": "Pure linear reconstruction of +2.97 & +5.11 dBTP ISPs with 0% compression."
     }
   ],
   "details": {
@@ -380,7 +380,7 @@
       "linear_symmetry_error_pct": 0.0,
       "prat_pre_causal_dbfs": -260.0,
       "prat_decay_below_120db_ms": 3.359,
-      "live_vca_click_above_5khz_dbfs": -136.27
+      "live_vca_click_above_5khz_dbfs": -135.88
     },
     "day4": {
       "plot": "reports/loopback/plots/day4_isp_and_dither.png",

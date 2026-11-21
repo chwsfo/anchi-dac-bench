@@ -1,0 +1,1625 @@
+{
+  "suite": "Anchi DAC \u2014 Two-Clock Drift Lab",
+  "overall_passed": true,
+  "total_checks": 12,
+  "passed_checks": 12,
+  "failed_checks": 0,
+  "checks": [
+    {
+      "day": 5,
+      "metric_id": "drift_soak_matrix",
+      "name": "Two Clocks, 2 h Each (\u00b120 / \u00b1100 / \u00b1300 ppm, 64- & 512-Frame Callbacks)",
+      "condition": "44.1k -> 352.8k, 12 runs of 2 h, jittered callbacks, 997 Hz @ -1 dBFS",
+      "measured": "0 guard events, 0 underruns, level within \u00b10.15 frames of target, no click",
+      "measured_value": 0.0,
+      "threshold": "0 underruns, 0 guard events, level within \u00b12 frames",
+      "passed": true,
+      "diagnostic_note": "The buffer between the two devices holds its level for hours instead of running dry or overflowing."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_soak_live_sizes",
+      "name": "The App's Own Buffer Sizes, 2 h Each (4x / 8x / 16x / 48k / 96k)",
+      "condition": "256-frame input; 2048 / 4096 / 8192 / 1024-frame output; \u00b1100 ppm; 10 runs; plus 1 run with the previous 1024-frame input at 8x, +100 ppm",
+      "measured": "0 guard events, level within \u00b10.17 frames of target; previous 1024-frame input: 0 guard events, \u00b10.21 frames",
+      "measured_value": 0.0,
+      "threshold": "0 guard events, level within \u00b12 frames",
+      "passed": true,
+      "diagnostic_note": "Same result at the callback sizes the app really asks the devices for, r8brain path included."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_ratio_wander",
+      "name": "Steady Speed-Correction Wander (Device Time Stamps)",
+      "condition": "All 23 runs above, after the loop has locked (2 h each)",
+      "measured": "\u00b10.376 ppm worst, 0.091 ppm RMS; locks within 3.5 s",
+      "measured_value": 0.37642289136249474,
+      "threshold": "<= \u00b11 ppm",
+      "passed": true,
+      "diagnostic_note": "Loop: 0.1 Hz while locking, 0.015 Hz once locked; pitch moves by less than a millionth."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_wake_only_fallback",
+      "name": "Fallback Without Device Time Stamps (Wake Times Only)",
+      "condition": "64-frame, 512-frame and live 8x sizes, +100 ppm, 2 h each, 0.1 ms wake jitter; plus stamps that jump 0.2 s every 3 s",
+      "measured": "0 guard events, wander \u00b11.36 ppm, level \u00b10.80 frames; jumping stamps: dropped for wake times, 0 guard events, wander \u00b10.85 ppm",
+      "measured_value": 1.3619994882513708,
+      "threshold": "0 guard events, wander <= \u00b13 ppm (fallback limit)",
+      "passed": true,
+      "diagnostic_note": "If a device's stamps cannot be used, the buffer still holds; only the wander is larger."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_wandering_offset",
+      "name": "Follows a Wandering Clock (+50 ppm, \u00b15 ppm Every 10 Minutes)",
+      "condition": "512-frame callbacks, 2 h",
+      "measured": "Correction within \u00b10.511 ppm of the true offset, 0 guard events",
+      "measured_value": 0.511245508188658,
+      "threshold": "Within \u00b11 ppm of the truth, 0 guard events",
+      "passed": true,
+      "diagnostic_note": "A crystal warming up changes speed slowly; the narrow loop still follows it."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_filter_alone_f64",
+      "name": "Re-Timing Filter Alone, 64-Bit (997 Hz & 19.1 kHz @ -1 dBFS)",
+      "condition": "4x / 8x / 16x output rates, \u00b120 / \u00b1100 / \u00b1300 ppm, 20 Hz - 20 kHz",
+      "measured": "Worst spur -177.9 dBFS (16 taps); at 96k / 48k / 44.1k: -160.0 dBFS",
+      "measured_value": -177.9366087416014,
+      "threshold": "No spur above -150 dBFS",
+      "passed": true,
+      "diagnostic_note": "The stage that slides the audio in time adds nothing a 24-bit or even a 32-bit float chain can carry."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_realtime_transparency",
+      "name": "Whole Real-Time Path Between Two Clocks (64-Bit, Before the Dither)",
+      "condition": "997 Hz & 19.1 kHz @ -1 dBFS, \u00b120 / \u00b1100 / \u00b1300 ppm, 44.1k -> 352.8k, loop locked",
+      "measured": "Worst spur or sideband -167.5 dBFS (20 Hz - 20 kHz), 0 guard events",
+      "measured_value": -167.46015321844715,
+      "threshold": "No spur or sideband above -150 dBFS",
+      "passed": true,
+      "diagnostic_note": "The same floor as with no offset at all: what is left is the 32-bit float input, not the re-timing."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_24bit_floor",
+      "name": "24-Bit Output Stays at the Dither Floor",
+      "condition": "The same 12 runs, measured after the 24-bit TPDF dither (20 Hz - 20 kHz)",
+      "measured": "Worst THD+N -150.40 dB; change against zero offset +0.29 dB",
+      "measured_value": -150.39537442458726,
+      "threshold": "THD+N <= -140.88 dB and no more than +1 dB above the zero-offset run",
+      "passed": true,
+      "diagnostic_note": "Re-timing happens before the pad, the limiter and the dither, so the last word is still theirs."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_engine_delay",
+      "name": "Delay Through the Engine (Click, Capture Side to Play Side)",
+      "condition": "44.1k -> 352.8k, loop locked; cushion + filters, the devices' own buffers excluded",
+      "measured": "64-frame callbacks: 11.4 ms; 512-frame callbacks: 34.3 ms; the app's sizes (256 in / 4096 out): 27.8 ms; the previous sizes (1024 in / 4096 out): 47.4 ms (PRaT: 8.5 / 31.4 / 24.8 / 44.4 ms)",
+      "measured_value": 27.76,
+      "threshold": "<= 12 ms / 36 ms / 30 ms / 50 ms",
+      "passed": true,
+      "diagnostic_note": "One input block + one output block + margin + 2 ms reserve + 3.1 ms of filter. The app asks BlackHole for 256 frames, not 1024; before clock recovery the cushion was a fixed 93 ms."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_guard_fades",
+      "name": "Last-Resort Guard: Fades, Never Cuts, and Is Counted",
+      "condition": "Input stalls 0.3 s; output stalls 0.5 s; offset of -3000 ppm (six times the limit); 440 Hz @ -6 dBFS",
+      "measured": "input stalls 0.3 s: 1 events, largest step 1.00x the tone's own; output stalls 0.5 s: 1 events, largest step 1.00x the tone's own; offset beyond the limit (-3000 ppm): 4 events, largest step 1.00x the tone's own",
+      "measured_value": 1.000792854877391,
+      "threshold": "Every event counted; largest sample step <= 1.5x the tone's own slope; tone returns",
+      "passed": true,
+      "diagnostic_note": "A stalled device or an impossible ratio gives a fade out, a refill or trim, and a fade in. No pop."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_live_switch",
+      "name": "Live Filter / EQ / Pure Toggle With Re-Timing Active",
+      "condition": "440 Hz @ -6 dBFS, +100 ppm, 256-frame callbacks (the 26-point lab's VCA test, two clocks)",
+      "measured": "Click -136.1 dBFS (>5 kHz), second-difference spike 0.000000, 0 guard events",
+      "measured_value": -136.144257187841,
+      "threshold": "Click <= -100.0 dBFS & spike == 0 & 0 guard events",
+      "passed": true,
+      "diagnostic_note": "The 500 ms filter-switch ramp and the 10 ms smoothers behave as before."
+    },
+    {
+      "day": 5,
+      "metric_id": "drift_cushion_floor",
+      "name": "Smallest Cushion With No Guard Event in 2 h",
+      "condition": "Margin swept 1.0 / 1.5 / 2.0 / 2.5 ms at 64-frame, 512-frame and the app's sizes, +100 ppm",
+      "measured": "64-frame: 7.51 ms smallest, 8.37 ms shipped; 512-frame: 27.33 ms smallest, 31.23 ms shipped; live 8x: 22.02 ms smallest, 24.7 ms shipped",
+      "measured_value": 24.7,
+      "threshold": "The shipped cushion is at or above the smallest clean one",
+      "passed": true,
+      "diagnostic_note": "Shipped margin: 3 ms plus an eighth of both callback periods; it grows by half if the guard ever fires."
+    }
+  ],
+  "details": {
+    "soak_hours": 2.0,
+    "timing_model": "half-normal 0.1 ms lateness, 1 in 1000 up to +2 ms, 2 us stamp noise",
+    "matrix": [
+      {
+        "case": "matrix",
+        "offset_ppm": 20.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 0.63,
+        "correction_mean_ppm": 20.0003,
+        "wander_min_ppm": -0.1049,
+        "wander_max_ppm": 0.0978,
+        "wander_rms_ppm": 0.0297,
+        "fill_error_min_frames": -0.055,
+        "fill_error_max_frames": 0.052,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": -20.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 3.05,
+        "correction_mean_ppm": -19.9997,
+        "wander_min_ppm": -0.1138,
+        "wander_max_ppm": 0.0942,
+        "wander_rms_ppm": 0.0295,
+        "fill_error_min_frames": -0.063,
+        "fill_error_max_frames": 0.053,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.00020122528076171875,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.18,
+        "correction_mean_ppm": 100.0001,
+        "wander_min_ppm": -0.1092,
+        "wander_max_ppm": 0.0864,
+        "wander_rms_ppm": 0.0298,
+        "fill_error_min_frames": -0.058,
+        "fill_error_max_frames": 0.051,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.00020122528076171875,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.73,
+        "correction_mean_ppm": -99.9998,
+        "wander_min_ppm": -0.1095,
+        "wander_max_ppm": 0.1049,
+        "wander_rms_ppm": 0.0286,
+        "fill_error_min_frames": -0.053,
+        "fill_error_max_frames": 0.058,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": 300.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.41,
+        "correction_mean_ppm": 299.9999,
+        "wander_min_ppm": -0.1011,
+        "wander_max_ppm": 0.0937,
+        "wander_rms_ppm": 0.0286,
+        "fill_error_min_frames": -0.055,
+        "fill_error_max_frames": 0.06,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.00020122528076171875,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": -300.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.59,
+        "correction_mean_ppm": -300.0001,
+        "wander_min_ppm": -0.0986,
+        "wander_max_ppm": 0.0853,
+        "wander_rms_ppm": 0.0291,
+        "fill_error_min_frames": -0.051,
+        "fill_error_max_frames": 0.05,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.0002009868621826172,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": 20.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.04,
+        "correction_mean_ppm": 19.9999,
+        "wander_min_ppm": -0.2642,
+        "wander_max_ppm": 0.2302,
+        "wander_rms_ppm": 0.0778,
+        "fill_error_min_frames": -0.134,
+        "fill_error_max_frames": 0.131,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": -20.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 3.46,
+        "correction_mean_ppm": -19.9999,
+        "wander_min_ppm": -0.2623,
+        "wander_max_ppm": 0.2381,
+        "wander_rms_ppm": 0.0775,
+        "fill_error_min_frames": -0.152,
+        "fill_error_max_frames": 0.124,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.36,
+        "correction_mean_ppm": 99.9998,
+        "wander_min_ppm": -0.2618,
+        "wander_max_ppm": 0.281,
+        "wander_rms_ppm": 0.0773,
+        "fill_error_min_frames": -0.15,
+        "fill_error_max_frames": 0.151,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.00020122528076171875,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.72,
+        "correction_mean_ppm": -100.0002,
+        "wander_min_ppm": -0.2352,
+        "wander_max_ppm": 0.2981,
+        "wander_rms_ppm": 0.0778,
+        "fill_error_min_frames": -0.137,
+        "fill_error_max_frames": 0.151,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": 300.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.44,
+        "correction_mean_ppm": 299.9995,
+        "wander_min_ppm": -0.2406,
+        "wander_max_ppm": 0.2582,
+        "wander_rms_ppm": 0.0819,
+        "fill_error_min_frames": -0.152,
+        "fill_error_max_frames": 0.15,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.00020122528076171875,
+        "clock_mode": 2
+      },
+      {
+        "case": "matrix",
+        "offset_ppm": -300.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.56,
+        "correction_mean_ppm": -300.0001,
+        "wander_min_ppm": -0.2737,
+        "wander_max_ppm": 0.2634,
+        "wander_rms_ppm": 0.0805,
+        "fill_error_min_frames": -0.151,
+        "fill_error_max_frames": 0.136,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.0002009868621826172,
+        "clock_mode": 2
+      }
+    ],
+    "live_sizes": [
+      {
+        "case": "live:live 4x  44.1k -> 176.4k (256 in / 2048 out)",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 2048,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.31,
+        "correction_mean_ppm": 99.9997,
+        "wander_min_ppm": -0.2055,
+        "wander_max_ppm": 0.2357,
+        "wander_rms_ppm": 0.0671,
+        "fill_error_min_frames": -0.112,
+        "fill_error_max_frames": 0.132,
+        "cushion_frames": 1091.8,
+        "cushion_ms": 24.76,
+        "max_second_difference": 0.0007978677749633789,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 4x  44.1k -> 176.4k (256 in / 2048 out)",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 2048,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.57,
+        "correction_mean_ppm": -99.9999,
+        "wander_min_ppm": -0.2179,
+        "wander_max_ppm": 0.235,
+        "wander_rms_ppm": 0.0695,
+        "fill_error_min_frames": -0.121,
+        "fill_error_max_frames": 0.134,
+        "cushion_frames": 1091.8,
+        "cushion_ms": 24.76,
+        "max_second_difference": 0.0007976293563842773,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 8x  44.1k -> 352.8k (256 in / 4096 out)",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.18,
+        "correction_mean_ppm": 99.9997,
+        "wander_min_ppm": -0.2055,
+        "wander_max_ppm": 0.2357,
+        "wander_rms_ppm": 0.0671,
+        "fill_error_min_frames": -0.112,
+        "fill_error_max_frames": 0.132,
+        "cushion_frames": 1089.3,
+        "cushion_ms": 24.7,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 8x  44.1k -> 352.8k (256 in / 4096 out)",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.66,
+        "correction_mean_ppm": -99.9999,
+        "wander_min_ppm": -0.2179,
+        "wander_max_ppm": 0.235,
+        "wander_rms_ppm": 0.0695,
+        "fill_error_min_frames": -0.121,
+        "fill_error_max_frames": 0.134,
+        "cushion_frames": 1089.3,
+        "cushion_ms": 24.7,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 16x 44.1k -> 705.6k (256 in / 8192 out)",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 8192,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.38,
+        "correction_mean_ppm": 99.9997,
+        "wander_min_ppm": -0.2055,
+        "wander_max_ppm": 0.2357,
+        "wander_rms_ppm": 0.0671,
+        "fill_error_min_frames": -0.112,
+        "fill_error_max_frames": 0.132,
+        "cushion_frames": 1088.1,
+        "cushion_ms": 24.67,
+        "max_second_difference": 5.1975250244140625e-05,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 16x 44.1k -> 705.6k (256 in / 8192 out)",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 8192,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.7,
+        "correction_mean_ppm": -99.9999,
+        "wander_min_ppm": -0.2179,
+        "wander_max_ppm": 0.235,
+        "wander_rms_ppm": 0.0695,
+        "fill_error_min_frames": -0.121,
+        "fill_error_max_frames": 0.134,
+        "cushion_frames": 1088.1,
+        "cushion_ms": 24.67,
+        "max_second_difference": 5.1975250244140625e-05,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 8x  48k -> 384k (256 in / 4096 out)",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.33,
+        "correction_mean_ppm": 100.0003,
+        "wander_min_ppm": -0.2251,
+        "wander_max_ppm": 0.2515,
+        "wander_rms_ppm": 0.0685,
+        "fill_error_min_frames": -0.119,
+        "fill_error_max_frames": 0.144,
+        "cushion_frames": 1108.8,
+        "cushion_ms": 23.1,
+        "max_second_difference": 0.00017011165618896484,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 8x  48k -> 384k (256 in / 4096 out)",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.55,
+        "correction_mean_ppm": -99.9996,
+        "wander_min_ppm": -0.1959,
+        "wander_max_ppm": 0.2704,
+        "wander_rms_ppm": 0.0686,
+        "fill_error_min_frames": -0.12,
+        "fill_error_max_frames": 0.166,
+        "cushion_frames": 1108.8,
+        "cushion_ms": 23.1,
+        "max_second_difference": 0.00017011165618896484,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 44.1k -> 96k analog fallback (256 in / 1024 out)",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 1024,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.18,
+        "correction_mean_ppm": 100.0002,
+        "wander_min_ppm": -0.2239,
+        "wander_max_ppm": 0.2478,
+        "wander_rms_ppm": 0.0658,
+        "fill_error_min_frames": -0.124,
+        "fill_error_max_frames": 0.142,
+        "cushion_frames": 1150.6,
+        "cushion_ms": 26.09,
+        "max_second_difference": 0.0020793676376342773,
+        "clock_mode": 2
+      },
+      {
+        "case": "live:live 44.1k -> 96k analog fallback (256 in / 1024 out)",
+        "offset_ppm": -100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 1024,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.66,
+        "correction_mean_ppm": -99.9999,
+        "wander_min_ppm": -0.2057,
+        "wander_max_ppm": 0.2181,
+        "wander_rms_ppm": 0.0647,
+        "fill_error_min_frames": -0.109,
+        "fill_error_max_frames": 0.12,
+        "cushion_frames": 1150.6,
+        "cushion_ms": 26.09,
+        "max_second_difference": 0.002078533172607422,
+        "clock_mode": 2
+      }
+    ],
+    "previous_input_block": [
+      {
+        "case": "previous:8x  44.1k -> 352.8k (1024 in / 4096 out)",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 1024,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.33,
+        "correction_mean_ppm": 99.9997,
+        "wander_min_ppm": -0.3764,
+        "wander_max_ppm": 0.2735,
+        "wander_rms_ppm": 0.0911,
+        "fill_error_min_frames": -0.213,
+        "fill_error_max_frames": 0.158,
+        "cushion_frames": 1953.3,
+        "cushion_ms": 44.29,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 2
+      }
+    ],
+    "wander": {
+      "worst_abs_ppm": 0.3764,
+      "worst_rms_ppm": 0.0911,
+      "slowest_lock_s": 3.46
+    },
+    "wake_only": [
+      {
+        "case": "wake-only:64-frame",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 64,
+        "out_callback_frames": 512,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 1.43,
+        "correction_mean_ppm": 99.9999,
+        "wander_min_ppm": -0.4104,
+        "wander_max_ppm": 0.4576,
+        "wander_rms_ppm": 0.1275,
+        "fill_error_min_frames": -0.248,
+        "fill_error_max_frames": 0.273,
+        "cushion_frames": 369.0,
+        "cushion_ms": 8.37,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 1
+      },
+      {
+        "case": "wake-only:512-frame",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 512,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 3.56,
+        "correction_mean_ppm": 99.9994,
+        "wander_min_ppm": -1.362,
+        "wander_max_ppm": 1.2661,
+        "wander_rms_ppm": 0.3574,
+        "fill_error_min_frames": -0.802,
+        "fill_error_max_frames": 0.779,
+        "cushion_frames": 1377.3,
+        "cushion_ms": 31.23,
+        "max_second_difference": 0.00020110607147216797,
+        "clock_mode": 1
+      },
+      {
+        "case": "wake-only:live 8x",
+        "offset_ppm": 100.0,
+        "in_callback_frames": 256,
+        "out_callback_frames": 4096,
+        "simulated_hours": 2.0,
+        "guard_low_events": 0,
+        "guard_high_events": 0,
+        "input_frames_refused": 0,
+        "nonfinite_samples": 0,
+        "lock_seconds": 2.02,
+        "correction_mean_ppm": 100.0007,
+        "wander_min_ppm": -1.0164,
+        "wander_max_ppm": 0.9594,
+        "wander_rms_ppm": 0.2951,
+        "fill_error_min_frames": -0.646,
+        "fill_error_max_frames": 0.625,
+        "cushion_frames": 1089.3,
+        "cushion_ms": 24.7,
+        "max_second_difference": 0.00020122528076171875,
+        "clock_mode": 1
+      }
+    ],
+    "unsteady_stamps": {
+      "case": "unsteady-stamps",
+      "offset_ppm": 100.0,
+      "in_callback_frames": 256,
+      "out_callback_frames": 4096,
+      "simulated_hours": 2.0,
+      "guard_low_events": 0,
+      "guard_high_events": 0,
+      "input_frames_refused": 0,
+      "nonfinite_samples": 0,
+      "lock_seconds": 2.18,
+      "correction_mean_ppm": 100.0,
+      "wander_min_ppm": -0.8526,
+      "wander_max_ppm": 0.8218,
+      "wander_rms_ppm": 0.2573,
+      "fill_error_min_frames": -0.522,
+      "fill_error_max_frames": 0.563,
+      "cushion_frames": 1089.3,
+      "cushion_ms": 24.7,
+      "max_second_difference": 0.00020122528076171875,
+      "clock_mode": 1
+    },
+    "wandering_offset": {
+      "case": "wander",
+      "offset_ppm": 50.0,
+      "in_callback_frames": 512,
+      "out_callback_frames": 4096,
+      "simulated_hours": 2.0,
+      "guard_low_events": 0,
+      "guard_high_events": 0,
+      "input_frames_refused": 0,
+      "nonfinite_samples": 0,
+      "lock_seconds": 2.25,
+      "correction_mean_ppm": 49.8547,
+      "wander_min_ppm": -0.5112,
+      "wander_max_ppm": 0.4838,
+      "wander_rms_ppm": 0.2129,
+      "fill_error_min_frames": -1.285,
+      "fill_error_max_frames": 1.306,
+      "cushion_frames": 1377.3,
+      "cushion_ms": 31.23,
+      "max_second_difference": 0.00020110607147216797,
+      "clock_mode": 2
+    },
+    "filter_alone": [
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -181.9,
+        "at_hz": 994.1
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -182.5,
+        "at_hz": 999.9
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -191.9,
+        "at_hz": 1014.8
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -190.3,
+        "at_hz": 979.3
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -184.5,
+        "at_hz": 1000.3
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -183.3,
+        "at_hz": 993.7
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -177.9,
+        "at_hz": 19096.9
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -179.0,
+        "at_hz": 19103.1
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -178.4,
+        "at_hz": 19084.3
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -179.0,
+        "at_hz": 19115.8
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -179.3,
+        "at_hz": 19052.8
+      },
+      {
+        "out_rate": 176400.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -179.1,
+        "at_hz": 19147.2
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -183.5,
+        "at_hz": 1003.0
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -187.0,
+        "at_hz": 1003.0
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -181.6,
+        "at_hz": 991.2
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -196.4,
+        "at_hz": 990.9
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -189.8,
+        "at_hz": 1003.3
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -182.6,
+        "at_hz": 1002.6
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -179.8,
+        "at_hz": 19093.6
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -180.5,
+        "at_hz": 19106.7
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -180.3,
+        "at_hz": 19066.6
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -179.7,
+        "at_hz": 19133.6
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -180.8,
+        "at_hz": 19000.0
+      },
+      {
+        "out_rate": 352800.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -180.9,
+        "at_hz": 19200.2
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -182.5,
+        "at_hz": 1008.7
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -181.9,
+        "at_hz": 985.1
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -185.1,
+        "at_hz": 1008.7
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -181.4,
+        "at_hz": 985.1
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -195.6,
+        "at_hz": 985.1
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -187.2,
+        "at_hz": 985.1
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -179.4,
+        "at_hz": 19114.1
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -179.0,
+        "at_hz": 19085.8
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -181.4,
+        "at_hz": 19172.6
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -180.5,
+        "at_hz": 19027.9
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -181.2,
+        "at_hz": 19317.3
+      },
+      {
+        "out_rate": 705600.0,
+        "taps": 16,
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -181.2,
+        "at_hz": 18882.6
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -184.7,
+        "at_hz": 998.9
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -182.5,
+        "at_hz": 995.1
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -185.4,
+        "at_hz": 1006.7
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -184.2,
+        "at_hz": 987.3
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -185.7,
+        "at_hz": 1026.1
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -182.3,
+        "at_hz": 995.1
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -173.7,
+        "at_hz": 11236.1
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -173.9,
+        "at_hz": 11235.3
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -179.8,
+        "at_hz": 19111.5
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -180.1,
+        "at_hz": 19088.5
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -173.8,
+        "at_hz": 2859.1
+      },
+      {
+        "out_rate": 96000.0,
+        "taps": 22,
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -173.6,
+        "at_hz": 2870.5
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -185.0,
+        "at_hz": 997.8
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -182.4,
+        "at_hz": 996.2
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -193.5,
+        "at_hz": 992.3
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -182.2,
+        "at_hz": 996.1
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -182.8,
+        "at_hz": 998.1
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -184.2,
+        "at_hz": 997.5
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -161.5,
+        "at_hz": 15168.2
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -161.6,
+        "at_hz": 15167.4
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -161.5,
+        "at_hz": 558.9
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -161.5,
+        "at_hz": 9241.1
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -161.5,
+        "at_hz": 8123.3
+      },
+      {
+        "out_rate": 48000.0,
+        "taps": 72,
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -161.5,
+        "at_hz": 17923.3
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -182.2,
+        "at_hz": 997.8
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -181.8,
+        "at_hz": 997.7
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -184.0,
+        "at_hz": 997.8
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -181.6,
+        "at_hz": 997.6
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -200.7,
+        "at_hz": 984.1
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -185.8,
+        "at_hz": 996.0
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "worst_spur_dbfs": -160.0,
+        "at_hz": 15487.7
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "worst_spur_dbfs": -160.2,
+        "at_hz": 15487.0
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "worst_spur_dbfs": -160.1,
+        "at_hz": 1038.6
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "worst_spur_dbfs": -160.0,
+        "at_hz": 1034.7
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "worst_spur_dbfs": -160.1,
+        "at_hz": 9015.6
+      },
+      {
+        "out_rate": 44100.0,
+        "taps": 128,
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "worst_spur_dbfs": -160.1,
+        "at_hz": 14915.7
+      }
+    ],
+    "realtime_transparency": [
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": 0.0,
+        "tone_dbfs": -1.11,
+        "worst_spur_dbfs": -180.2,
+        "at_hz": 19649.0,
+        "thdn_24bit_db": -150.57
+      },
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": 20.0,
+        "tone_dbfs": -1.17,
+        "worst_spur_dbfs": -180.2,
+        "at_hz": 19649.4,
+        "thdn_24bit_db": -150.51
+      },
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": -20.0,
+        "tone_dbfs": -1.06,
+        "worst_spur_dbfs": -180.4,
+        "at_hz": 19648.7,
+        "thdn_24bit_db": -150.63
+      },
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": 100.0,
+        "tone_dbfs": -1.42,
+        "worst_spur_dbfs": -180.3,
+        "at_hz": 2177.2,
+        "thdn_24bit_db": -150.4
+      },
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": -100.0,
+        "tone_dbfs": -1.01,
+        "worst_spur_dbfs": -180.2,
+        "at_hz": 19647.0,
+        "thdn_24bit_db": -150.72
+      },
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": 300.0,
+        "tone_dbfs": -1.03,
+        "worst_spur_dbfs": -180.5,
+        "at_hz": 19654.8,
+        "thdn_24bit_db": -150.68
+      },
+      {
+        "tone_hz": 997.0,
+        "offset_ppm": -300.0,
+        "tone_dbfs": -1.24,
+        "worst_spur_dbfs": -180.3,
+        "at_hz": 10293.9,
+        "thdn_24bit_db": -150.46
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": 0.0,
+        "tone_dbfs": -1.04,
+        "worst_spur_dbfs": -167.5,
+        "at_hz": 2300.0,
+        "thdn_24bit_db": -150.93
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": 20.0,
+        "tone_dbfs": -1.15,
+        "worst_spur_dbfs": -167.5,
+        "at_hz": 2300.0,
+        "thdn_24bit_db": -150.78
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": -20.0,
+        "tone_dbfs": -1.0,
+        "worst_spur_dbfs": -167.5,
+        "at_hz": 12899.7,
+        "thdn_24bit_db": -150.99
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": 100.0,
+        "tone_dbfs": -1.06,
+        "worst_spur_dbfs": -167.7,
+        "at_hz": 12901.4,
+        "thdn_24bit_db": -150.91
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": -100.0,
+        "tone_dbfs": -1.43,
+        "worst_spur_dbfs": -167.5,
+        "at_hz": 12898.7,
+        "thdn_24bit_db": -150.64
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": 300.0,
+        "tone_dbfs": -1.06,
+        "worst_spur_dbfs": -167.5,
+        "at_hz": 2300.7,
+        "thdn_24bit_db": -150.9
+      },
+      {
+        "tone_hz": 19100.0,
+        "offset_ppm": -300.0,
+        "tone_dbfs": -1.03,
+        "worst_spur_dbfs": -167.5,
+        "at_hz": 2299.3,
+        "thdn_24bit_db": -150.96
+      }
+    ],
+    "delay": [
+      {
+        "case": "64-frame callbacks",
+        "cushion_ms": 8.37,
+        "engine_delay_gaussian_ms": 11.43,
+        "engine_delay_prat_ms": 8.48,
+        "limit_ms": 12.0
+      },
+      {
+        "case": "512-frame callbacks",
+        "cushion_ms": 31.23,
+        "engine_delay_gaussian_ms": 34.29,
+        "engine_delay_prat_ms": 31.35,
+        "limit_ms": 36.0
+      },
+      {
+        "case": "the app's sizes (256 in / 4096 out)",
+        "cushion_ms": 24.7,
+        "engine_delay_gaussian_ms": 27.76,
+        "engine_delay_prat_ms": 24.81,
+        "limit_ms": 30.0
+      },
+      {
+        "case": "the previous sizes (1024 in / 4096 out)",
+        "cushion_ms": 44.29,
+        "engine_delay_gaussian_ms": 47.35,
+        "engine_delay_prat_ms": 44.41,
+        "limit_ms": 50.0
+      }
+    ],
+    "guard": [
+      {
+        "case": "input stalls 0.3 s",
+        "guard_low_events": 1,
+        "guard_high_events": 0,
+        "max_step": 0.002781391143798828,
+        "tone_slope": 0.0027803787998019187,
+        "click_above_5khz_dbfs": -74.1,
+        "tone_back": true,
+        "passed": true
+      },
+      {
+        "case": "output stalls 0.5 s",
+        "guard_low_events": 0,
+        "guard_high_events": 1,
+        "max_step": 0.002782583236694336,
+        "tone_slope": 0.0027803787998019187,
+        "click_above_5khz_dbfs": -72.2,
+        "tone_back": true,
+        "passed": true
+      },
+      {
+        "case": "offset beyond the limit (-3000 ppm)",
+        "guard_low_events": 4,
+        "guard_high_events": 0,
+        "max_step": 0.0027807950973510742,
+        "tone_slope": 0.0027803787998019187,
+        "click_above_5khz_dbfs": -72.1,
+        "tone_back": true,
+        "passed": true
+      }
+    ],
+    "live_switch": {
+      "click_above_5khz_dbfs": -136.1,
+      "second_difference_spike": 0.0
+    },
+    "cushion_floor": [
+      {
+        "case": "64-frame",
+        "margin_ms": 1.0,
+        "guard_events": 2,
+        "cushion_ms": 7.26
+      },
+      {
+        "case": "64-frame",
+        "margin_ms": 1.5,
+        "guard_events": 1,
+        "cushion_ms": 7.26
+      },
+      {
+        "case": "64-frame",
+        "margin_ms": 2.0,
+        "guard_events": 1,
+        "cushion_ms": 8.01
+      },
+      {
+        "case": "64-frame",
+        "margin_ms": 2.5,
+        "guard_events": 0,
+        "cushion_ms": 7.51
+      },
+      {
+        "case": "64-frame",
+        "smallest_clean_margin_ms": 2.5,
+        "smallest_clean_cushion_ms": 7.51,
+        "shipped_cushion_ms": 8.37
+      },
+      {
+        "case": "512-frame",
+        "margin_ms": 1.0,
+        "guard_events": 2,
+        "cushion_ms": 27.58
+      },
+      {
+        "case": "512-frame",
+        "margin_ms": 1.5,
+        "guard_events": 1,
+        "cushion_ms": 27.58
+      },
+      {
+        "case": "512-frame",
+        "margin_ms": 2.0,
+        "guard_events": 0,
+        "cushion_ms": 27.33
+      },
+      {
+        "case": "512-frame",
+        "margin_ms": 2.5,
+        "guard_events": 0,
+        "cushion_ms": 27.83
+      },
+      {
+        "case": "512-frame",
+        "smallest_clean_margin_ms": 2.0,
+        "smallest_clean_cushion_ms": 27.33,
+        "shipped_cushion_ms": 31.23
+      },
+      {
+        "case": "live 8x",
+        "margin_ms": 1.0,
+        "guard_events": 2,
+        "cushion_ms": 21.77
+      },
+      {
+        "case": "live 8x",
+        "margin_ms": 1.5,
+        "guard_events": 1,
+        "cushion_ms": 21.77
+      },
+      {
+        "case": "live 8x",
+        "margin_ms": 2.0,
+        "guard_events": 1,
+        "cushion_ms": 22.52
+      },
+      {
+        "case": "live 8x",
+        "margin_ms": 2.5,
+        "guard_events": 0,
+        "cushion_ms": 22.02
+      },
+      {
+        "case": "live 8x",
+        "smallest_clean_margin_ms": 2.5,
+        "smallest_clean_cushion_ms": 22.02,
+        "shipped_cushion_ms": 24.7
+      }
+    ],
+    "plot": "reports/loopback/plots/day5_clock_drift.png"
+  }
+}
