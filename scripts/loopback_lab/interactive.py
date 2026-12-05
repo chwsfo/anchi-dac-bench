@@ -27,7 +27,7 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
             "When 44.1 kHz audio is upsampled 4x to 176.4 kHz, zero-stuffing creates ultrasonic spectral\n"
             "mirrors above 22.05 kHz (e.g., a 19.1 kHz cymbal harmonic mirrors to 25.0 kHz and 63.2 kHz).\n"
             "Your ears can't hear 25 kHz directly, but analog DAC/amp stages can: ultrasonic images hit\n"
-            "slew limits and intermodulate back DOWN into the midrange as glare. Anchi DAC's 64-bit\n"
+            "slew limits and intermodulate back DOWN into the midrange as glare. Anchi Preamp's 64-bit\n"
             "Craven Gaussian-Apodizing filter erases mirrors (>150 dB) with zero equiripple passband waves\n"
             "and a gentle -0.60 dB @ 20 kHz rolloff that strips baked-in Red Book studio ADC pre-echo."
         ),
@@ -37,7 +37,7 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
         ],
         "questions": [
             "On acoustic cymbals and close-miked vocals/violin, did you hear upper-midrange 'hash' vanish when switching from leaky ZOH to Anchi's 150 dB Gaussian filter?",
-            "Do you prefer dead-flat extension to 20 kHz (48k native behavior) or Anchi's gentle -0.60 dB Craven silk roll-off at 20 kHz on Red Book 44.1k? What should Anchi DAC's default voicing story be?",
+            "Do you prefer dead-flat extension to 20 kHz (48k native behavior) or Anchi's gentle -0.60 dB Craven silk roll-off at 20 kHz on Red Book 44.1k? What should Anchi Preamp's default voicing story be?",
         ],
     },
     2: {
@@ -46,7 +46,7 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
             "Single THD+N numbers lie—harmonic order determines musicality! -60 dB of pure 2nd harmonic\n"
             "(H2, one octave up, like a 12AU7 triode) sounds lush and full-bodied, whereas -90 dB of odd\n"
             "harmonics (H3/H7) or undithered digital truncation sounds metallic and fatiguing.\n"
-            "Because Anchi DAC's 64-bit double-precision C++17 core holds linearity below -140 dB THD+N\n"
+            "Because Anchi Preamp's 64-bit double-precision C++17 core holds linearity below -140 dB THD+N\n"
             "across all 10 sample-rate pairs and 32-tone dense mixes, zero digital grit is ever added—\n"
             "letting your Naim NAIT 1's natural analog character (or intentional 4x oversampled 12AU7 stage) shine."
         ),
@@ -56,7 +56,7 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
         ],
         "questions": [
             "At what dB level (-50 dB, -70 dB, or -90 dB) could you reliably distinguish warm H2 body vs. edgy H3 vs. truncation grit on the piano chord decay?",
-            "How does hearing pure H2 vs. truncation grit shape how you explain '64-bit transparency + intentional 4x tube voicing' in Anchi DAC's product copy?",
+            "How does hearing pure H2 vs. truncation grit shape how you explain '64-bit transparency + intentional 4x tube voicing' in Anchi Preamp's product copy?",
         ],
     },
     3: {
@@ -74,7 +74,7 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
         ],
         "questions": [
             "In the 16x slowed impulse & blind 3x ABX shootouts, did your ear gravitate toward Linear Phase's spatial layering or PRaT Minimum Phase's transient immediacy—or did it depend on the track?",
-            "How will you describe these two filter modes inside the Anchi DAC menu bar UI in 5 words or fewer?",
+            "How will you describe these two filter modes inside the Anchi Preamp menu bar UI in 5 words or fewer?",
         ],
     },
     4: {
@@ -94,7 +94,7 @@ DAY_METADATA: dict[int, dict[str, Any]] = {
         ],
         "questions": [
             "Listening to the level-matched Loud Master Rescue and your own NAIT 1 / Enyo 15th chain, what pad/preset feels effortless on hot modern masters?",
-            "After hearing the +70 dB reverb-tail microscope (Truncated crumble vs. RPDF pumping vs. TPDF silk), how does this clarify Anchi DAC's 'secret weapon' story for vintage hi-fi owners?",
+            "After hearing the +70 dB reverb-tail microscope (Truncated crumble vs. RPDF pumping vs. TPDF silk), how does this clarify Anchi Preamp's 'secret weapon' story for vintage hi-fi owners?",
         ],
     },
 }
@@ -251,7 +251,7 @@ def ensure_taste_journal_initialized(journal_path: Path) -> None:
         return
     journal_path.parent.mkdir(parents=True, exist_ok=True)
     header = (
-        "# Anchi DAC Bench — Interactive Listening & ABX Notes\n\n"
+        "# Anchi Preamp Bench — Interactive Listening & ABX Notes\n\n"
         "> Captured during the 4-Day Interactive Loopback Measurement & Listening Lab\n"
         "> (`python3 scripts/audio_loopback_test.py --day <1-4> --interactive`).\n\n"
         "---\n"

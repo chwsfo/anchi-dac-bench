@@ -3,7 +3,7 @@
 ## Repository licensing scope
 
 - **MIT-licensed verification harness (`LICENSE`):** All Python measurement, synthesis, and plotting code (`scripts/`), the C-ABI benchmark specification (`Sources/NaitDSPBench/include/NaitDSPBench.h`), build scripts (`Makefile`, `requirements.txt`), reference reports (`reports/loopback/`), and documentation (`README.md`) are released under the MIT License.
-- **Prebuilt benchmark binary (`lib/libNaitDSPBench.dylib`):** Compiled for macOS `arm64` (Apple Silicon) from the Anchi DAC 64-bit DSP core (`Copyright (c) 2026 Anchizuzu, Inc.`). Provided free of charge to execute, audit, and reproduce the 26 AES17/ITU-R verification checks and 12 Two-Clock Drift Lab checks in this repository. Redistribution inside commercial audio products or reverse engineering of proprietary Anchi DAC internals is not granted. Open-source components compiled into `lib/libNaitDSPBench.dylib` are credited below with their full license notices.
+- **Prebuilt benchmark binary (`lib/libNaitDSPBench.dylib`):** Compiled for macOS `arm64` (Apple Silicon) from the Anchi Preamp 64-bit DSP core (`Copyright (c) 2026 Anchizuzu`). Provided free of charge to execute, audit, and reproduce the 26 AES17/ITU-R verification checks and 12 Two-Clock Drift Lab checks in this repository. Redistribution inside commercial audio products or reverse engineering of proprietary Anchi Preamp internals is not granted. Open-source components compiled into `lib/libNaitDSPBench.dylib` are credited below with their full license notices.
 
 ---
 
@@ -96,7 +96,7 @@ SOFTWARE.
 
 ## 3. EBU Tech 3253 — Sound Quality Assessment Material (`SQAM`)
 
-Studio acoustic reference recordings cited in the Anchi DAC white paper and supported as optional user-supplied local `.flac` inputs during interactive ear-training exercises (`scripts/loopback_lab/synthesizer.py`) are published by the **European Broadcasting Union (EBU)**, Geneva (`EBU Tech 3253`, `https://tech.ebu.ch/publications/sqamcd`). No EBU audio files are bundled or redistributed in this repository; when local `.flac` masters are absent, the test suite synthesizes mathematical test stems automatically.
+Studio acoustic reference recordings cited in the Anchi Preamp white paper and supported as optional user-supplied local `.flac` inputs during interactive ear-training exercises (`scripts/loopback_lab/synthesizer.py`) are published by the **European Broadcasting Union (EBU)**, Geneva (`EBU Tech 3253`, `https://tech.ebu.ch/publications/sqamcd`). No EBU audio files are bundled or redistributed in this repository; when local `.flac` masters are absent, the test suite synthesizes mathematical test stems automatically.
 
 ---
 

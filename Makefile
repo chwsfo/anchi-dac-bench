@@ -1,4 +1,4 @@
-# Anchi DAC Bench — 26-Point AES17 & ITU-R Verification Suite
+# Anchi Preamp Bench — 26-Point AES17 & ITU-R Verification Suite
 # Requires macOS 13.0+ on Apple Silicon (arm64) and Python 3.10+
 
 DEFAULT_PYTHON := $(shell for p in python3.13 python3.12 python3.11 /opt/homebrew/bin/python3.13 /opt/homebrew/bin/python3.12 /opt/homebrew/bin/python3 /usr/local/bin/python3 python3; do \

@@ -1712,7 +1712,7 @@ def serialize_summary_report(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     overall_passed = all(c.passed for c in all_checks)
     payload = {
-        "suite": "Anchi DAC — 4-Day AES17 Loopback Measurement & Sonic Taste Lab",
+        "suite": "Anchi Preamp — 4-Day AES17 Loopback Measurement & Sonic Taste Lab",
         "overall_passed": overall_passed,
         "total_checks": len(all_checks),
         "passed_checks": sum(1 for c in all_checks if c.passed),

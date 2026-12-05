@@ -1,8 +1,8 @@
-# Anchi DAC verification suite
+# Anchi Preamp verification suite
 
-This repository packages the 26-point automated audio verification suite behind Section 7 ("The receipts") of the Anchi DAC white paper, [*The Anchi DAC's sonic characteristics, architecture, and intentional trade-offs*](https://anchizuzu.com/dac/paper/) by Charles Warren, Anchizuzu, Inc.
+This repository packages the 26-point automated audio verification suite behind Section 7 ("The receipts") of the Anchi Preamp white paper, [*The Anchi Preamp's sonic characteristics, architecture, and intentional trade-offs*](https://anchizuzu.com/preamp/paper/) by Charles Warren, Anchizuzu.
 
-It contains the open Python spectral, phase, linearity, inter-sample peak, and dither analyzers (`scripts/`), the C-ABI benchmark header (`Sources/NaitDSPBench/include/NaitDSPBench.h`), the reference measurement report and figures (`reports/loopback/`), and a prebuilt, signed `arm64` macOS dynamic library (`lib/libNaitDSPBench.dylib`) compiled from the same 64-bit DSP engine that runs inside the Anchi DAC menu bar application.
+It contains the open Python spectral, phase, linearity, inter-sample peak, and dither analyzers (`scripts/`), the C-ABI benchmark header (`Sources/NaitDSPBench/include/NaitDSPBench.h`), the reference measurement report and figures (`reports/loopback/`), and a prebuilt, signed `arm64` macOS dynamic library (`lib/libNaitDSPBench.dylib`) compiled from the same 64-bit DSP engine that runs inside the Anchi Preamp menu bar application.
 
 Outside engineers and listeners can inspect the FFT, THD+N, group-delay, and TPDF math directly in Python, reproduce all 26 checks on an Apple Silicon Mac in one command, or pass `--dylib` to run the same 26-gate suite against another resampling or DSP library.
 
@@ -45,7 +45,7 @@ The suite evaluates digital audio reconstruction and quantization across five do
 
 ## One-to-one map to the 26 white paper receipts
 
-Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_report.json) corresponds in exact order (`1` through `26`) to the verification table in Section 7 ("The receipts") of the [Anchi DAC white paper](https://anchizuzu.com/dac/paper/):
+Every row in [`reports/loopback/summary_report.json`](reports/loopback/summary_report.json) corresponds in exact order (`1` through `26`) to the verification table in Section 7 ("The receipts") of the [Anchi Preamp white paper](https://anchizuzu.com/preamp/paper/):
 
 | # | `metric_id` in `summary_report.json` | Analyzer in `scripts/loopback_lab/` | Domain & metric | Standard / condition | Reference measurement | Pass criterion |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |

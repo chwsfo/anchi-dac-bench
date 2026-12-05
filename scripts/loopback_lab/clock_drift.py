@@ -681,7 +681,7 @@ def serialize_clock_drift_report(checks: list[MetricCheck], details: dict[str, A
     if "plot" in safe_details:
         safe_details["plot"] = "reports/loopback/plots/" + Path(str(safe_details["plot"])).name
     payload = {
-        "suite": "Anchi DAC — Two-Clock Drift Lab",
+        "suite": "Anchi Preamp — Two-Clock Drift Lab",
         "overall_passed": all(c.passed for c in checks),
         "total_checks": len(checks),
         "passed_checks": sum(1 for c in checks if c.passed),

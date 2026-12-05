@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Anchi DAC Bench — 26-Point AES17 & ITU-R Verification Suite CLI.
+"""Anchi Preamp Bench — 26-Point AES17 & ITU-R Verification Suite CLI.
 
 Examples:
   # Run all 26 automated AES17 / ITU-R benchmarks and write plots + summary_report.json:
@@ -65,7 +65,7 @@ from loopback_lab.synthesizer import (  # noqa: E402
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Anchi DAC Bench — 26-Point AES17 & ITU-R Audio Verification Suite"
+        description="Anchi Preamp Bench — 26-Point AES17 & ITU-R Audio Verification Suite"
     )
     parser.add_argument(
         "--day",
@@ -179,7 +179,7 @@ def main() -> int:
     bridge = NaitDSPBenchBridge(dylib_path=args.dylib)
 
     print("================================================================================")
-    print("  ANCHI DAC BENCH — 26-POINT AES17 & ITU-R VERIFICATION SUITE")
+    print("  ANCHI PREAMP BENCH — 26-POINT AES17 & ITU-R VERIFICATION SUITE")
     print(f"  Engine Bridge : {_display_path(bridge.dylib_path)}")
     print(f"  Mode          : {'INTERACTIVE LAB' if args.interactive else 'AUTOMATED BENCHMARK'}")
     if args.interactive:
@@ -279,7 +279,7 @@ def main() -> int:
 
 def run_drift_lab(bridge: NaitDSPBenchBridge, plots_dir: Path, report_path: Path, soak_hours: float) -> bool:
     print("================================================================================")
-    print("  ANCHI DAC BENCH — TWO-CLOCK DRIFT LAB (12 CHECKS)")
+    print("  ANCHI PREAMP BENCH — TWO-CLOCK DRIFT LAB (12 CHECKS)")
     print(f"  Engine Bridge : {_display_path(bridge.dylib_path)}")
     print(f"  Each long run : {soak_hours:g} h of audio, simulated (two devices on separate clocks, jittered callbacks)")
     print("================================================================================")
