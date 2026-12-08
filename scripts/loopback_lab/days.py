@@ -1549,7 +1549,7 @@ def run_day4(bridge: NaitDSPBenchBridge, plots_dir: Path) -> tuple[list[MetricCh
     _add_braun_header(
         fig,
         "FIG. 04",
-        "Pre-upsampling headroom prevents +3 dBTP clipping, while 2-LSB dither preserves signals below 1 LSB",
+        "64-bit headroom after the upsampling prevents +3 dBTP clipping, while 2-LSB dither preserves signals below 1 LSB",
     )
 
     # Top span: +3.01 dBTP Inter-Sample Peak Waveform Reconstruction (Clipped vs Limiter vs Safety Pad)
